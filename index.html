@@ -60,6 +60,22 @@
     .review-wrong { color: #ff3b30; font-weight: bold; }
     .success-title { color: #1a8a4a; }
     .fail-title { color: #ff3b30; }
+    .flash-settings { background:#fff; border-radius:16px; padding:16px; margin-top:18px; box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+    .flash-setting-row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:12px 0; font-size:16px; }
+    .flash-setting-row input { width:64px; margin:0; padding:6px 4px; font-size:18px; font-weight:bold; letter-spacing:0; text-align:center; border:2px solid #cfd6e4; border-radius:10px; background:#fff; outline:none; -moz-appearance:textfield; appearance:textfield; }
+    .flash-setting-row .level-control { flex:1; margin:0; padding:8px; gap:12px; box-shadow:none; }
+    .flash-setting-row .level-display { min-width:0; }
+    .flash-setting-row .level-btn { flex:0 0 36px; width:36px; height:36px; }
+    .flash-history { margin-top:26px; text-align:left; }
+    .flash-review-actions { margin-top:20px; }
+    .flash-review-line { display:flex; justify-content:space-between; gap:12px; margin:10px 0; font-size:17px; }
+    .flash-review-line .answer-label { color:#777; }
+    .flash-review-line .wrong-answer { color:#ff3b30; font-weight:700; }
+    .flash-number { font-size:clamp(30px,9vw,48px); letter-spacing:3px; font-weight:800; }
+    .main-flash-number .group-item { align-items:center; padding:12px 4px; margin:8px 0; }
+    .main-flash-number .group-label { font-size:15px; color:#9aa3b2; }
+    .main-flash-number .group-item span:last-child { font-size:clamp(30px,9vw,48px); letter-spacing:3px; font-weight:800; color:#222; }
+    .flash-replay-tip { min-height:22px; margin:8px 0 -8px; color:#ff3b30; font-size:16px; font-weight:700; }
     #diag { display: none; background: #fff0f0; border: 1px solid #ffb3b3; color: #c0392b; border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.6; margin-bottom: 14px; text-align:left; word-break: break-all; }
   </style>
 </head>
@@ -88,9 +104,17 @@
       </div>
       <p class="hint" id="maxJText">当前最大不超过 1 组</p>
 
+      <div class="level-control">
+        <button class="level-btn" id="minusRounds" type="button">-</button>
+        <div class="level-display">轮数 <input class="level-input" id="currentRounds" type="number" inputmode="numeric" min="1" value="1" /></div>
+        <button class="level-btn" id="plusRounds" type="button">+</button>
+      </div>
+      <p class="hint">连续挑战轮数，可自由调整</p>
+
       <div class="sub">展示时间：<strong id="currentTime">1</strong> 秒</div>
 
       <button class="main-btn" id="startBtn" type="button">开始挑战</button>
+      <button class="secondary-btn" id="openFlashBtn" type="button">闪记模式</button>
 
       <div class="hist-section">
         <div class="hist-title">最近挑战记录</div>
@@ -100,7 +124,7 @@
 
     <section id="showPage" class="page">
       <h1>记住以下数字</h1>
-      <div id="numberDisplay" class="number-box"></div>
+      <div id="numberDisplay" class="number-box main-flash-number"></div>
       <div id="countdown" class="countdown"></div>
       <button class="secondary-btn" id="skipBtn" type="button">我记住了，直接输入</button>
     </section>
@@ -110,8 +134,55 @@
       <div class="sub" id="targetGroupsText">需要输入：第 1 组</div>
       <div class="sub">剩余机会：<strong id="chanceText">2</strong> 次</div>
       <div id="inputContainer"></div>
+      <div class="flash-replay-tip" id="mainReplayTip"></div>
+      <button class="secondary-btn" id="mainReplayBtn" type="button" style="display:none">重新展示 1/1</button>
       <button class="action-btn" id="submitBtn" type="button">提交答案</button>
+      <button class="secondary-btn" id="mainAbortBtn" type="button">返回主菜单</button>
       <div id="inputTip" class="tip"></div>
+    </section>
+
+    <section id="flashConfigPage" class="page">
+      <h1>闪记模式</h1>
+      <div class="sub">设置随机数字范围与连续答对目标</div>
+      <div class="flash-settings">
+        <div class="flash-setting-row"><span>数字位数下限</span><div class="level-control"><button class="level-btn" id="flashMinMinus" type="button">-</button><input class="level-input" id="flashMin" type="text" inputmode="numeric" value="2" /><button class="level-btn" id="flashMinPlus" type="button">+</button></div></div>
+        <div class="flash-setting-row"><span>数字位数上限</span><div class="level-control"><button class="level-btn" id="flashMaxMinus" type="button">-</button><input class="level-input" id="flashMax" type="text" inputmode="numeric" value="5" /><button class="level-btn" id="flashMaxPlus" type="button">+</button></div></div>
+        <div class="flash-setting-row"><span>连续答对次数</span><div class="level-control"><button class="level-btn" id="flashTargetMinus" type="button">-</button><input class="level-input" id="flashTarget" type="text" inputmode="numeric" value="10" /><button class="level-btn" id="flashTargetPlus" type="button">+</button></div></div>
+      </div>
+      <button class="main-btn" id="startFlashBtn" type="button">开始闪记</button>
+      <button class="secondary-btn" id="flashConfigBackBtn" type="button">返回主菜单</button>
+      <div class="flash-history">
+        <div class="hist-title">最近闪记记录</div>
+        <div id="flashHistoryList"><div class="empty">暂无闪记记录</div></div>
+      </div>
+    </section>
+
+    <section id="flashShowPage" class="page">
+      <h1>记住数字</h1>
+      <div class="number-box flash-number" id="flashNumberDisplay"></div>
+      <div class="countdown" id="flashCountdown"></div>
+    </section>
+
+    <section id="flashInputPage" class="page">
+      <h1>输入刚才看到的数字</h1>
+      <div class="sub">连续答对：<strong id="flashStreak">0</strong> / <strong id="flashGoal">10</strong></div>
+      <div class="sub" id="flashProgressText">继续加油！</div>
+      <input id="flashAnswer" type="text" inputmode="numeric" autocomplete="off" placeholder="请输入刚才的数字" />
+      <div class="flash-replay-tip" id="flashReplayTip"></div>
+      <button class="secondary-btn" id="flashReplayBtn" type="button">重新展示 1/1</button>
+      <button class="action-btn" id="flashSubmitBtn" type="button">提交答案</button>
+      <button class="secondary-btn" id="flashAbortBtn" type="button">返回主菜单</button>
+      <div class="tip" id="flashTip"></div>
+    </section>
+
+    <section id="flashReviewPage" class="page">
+      <h1 id="flashReviewTitle">闪记结算</h1>
+      <div class="sub" id="flashReviewSubtitle"></div>
+      <div id="flashReviewContainer"></div>
+      <div class="flash-review-actions">
+        <button class="main-btn" id="flashRetryBtn" type="button">重新挑战</button>
+        <button class="secondary-btn" id="flashReviewMenuBtn" type="button">返回主菜单</button>
+      </div>
     </section>
 
     <section id="reviewPage" class="page">
@@ -154,13 +225,30 @@
 
     var maxI = Math.max(1, toInt(read("maxMemoryI"), 1));
     var maxJ = Math.max(1, toInt(read("maxMemoryJ"), 1));
-    var i = maxI;
-    var j = maxJ;
+    var i = Math.max(1, Math.min(maxI, toInt(read("currentMemoryI"), maxI)));
+    var j = Math.max(1, Math.min(maxJ, toInt(read("currentMemoryJ"), maxJ)));
 
     var numbers = [];
     var targetGroups = [];
     var chances = 2;
+    var mainRoundsSetting = Math.max(1, Math.min(999, toInt(read("mainRounds"), 1)));
+    var mainRoundIndex = 0;
+    var mainRoundRecords = [];
+    var mainReplayUsed = false;
+    var mainReplayTimer = null;
     var timer = null;
+    var flashTimer = null;
+    var flashAnswer = "";
+    var flashStreak = 0;
+    var flashLocked = false;
+    var flashMin = Math.max(1, Math.min(100, toInt(read("flashMin"), 2)));
+    var flashMax = Math.max(1, Math.min(100, toInt(read("flashMax"), 5)));
+    var flashTarget = Math.max(1, Math.min(999, toInt(read("flashTarget"), 10)));
+    var flashRounds = [];
+    var flashHistory = [];
+    var flashCurrentDigits = 0;
+    var flashReplayUsed = false;
+    var flashReplayReturnTimer = null;
     var locked = false;
     var attemptHistory = [];
     var history = [];
@@ -169,10 +257,8 @@
     var menuPage = $("menuPage"), showPage = $("showPage"), inputPage = $("inputPage"), reviewPage = $("reviewPage");
 
     function showPageById(page) {
-      menuPage.classList.remove("active");
-      showPage.classList.remove("active");
-      inputPage.classList.remove("active");
-      reviewPage.classList.remove("active");
+      var pages = document.querySelectorAll(".page");
+      for (var n = 0; n < pages.length; n++) pages[n].classList.remove("active");
       page.classList.add("active");
       window.scrollTo(0, 0);
     }
@@ -181,6 +267,7 @@
       $("maxLevelDisplay").textContent = maxI + "位 " + maxJ + "组";
       $("currentLevelI").value = i;
       $("currentLevelJ").value = j;
+      $("currentRounds").value = mainRoundsSetting;
       $("maxIText").textContent = "当前最大不超过 " + maxI + " 位";
       $("maxJText").textContent = "当前最大不超过 " + maxJ + " 组";
       $("currentTime").textContent = i * j;
@@ -189,6 +276,7 @@
     function changeLevel(delta, type) {
       if (type === "i") { var a = i + delta; if (a >= 1 && a <= maxI) i = a; }
       else { var b = j + delta; if (b >= 1 && b <= maxJ) j = b; }
+      store("currentMemoryI", i); store("currentMemoryJ", j);
       updateMenuInfo();
     }
 
@@ -201,6 +289,7 @@
       if (val < 1) val = 1;
       if (type === "i") { if (val > maxI) val = maxI; i = val; }
       else { if (val > maxJ) val = maxJ; j = val; }
+      store("currentMemoryI", i); store("currentMemoryJ", j);
       updateMenuInfo();
     }
 
@@ -241,26 +330,35 @@
     }
 
     function startGame() {
-      chances = 2;
-      numbers = [];
+      mainRoundIndex = 0;
+      mainRoundRecords = [];
       attemptHistory = [];
       locked = false;
-      for (var g = 0; g < j; g++) numbers.push(generateNumber(i));
+      if (timer) { clearInterval(timer); timer = null; }
+      if (mainReplayTimer) { clearTimeout(mainReplayTimer); mainReplayTimer = null; }
+      startMainRound();
+    }
 
+    function startMainRound() {
+      chances = 2;
+      numbers = [];
+      targetGroups = [];
+      mainReplayUsed = false;
+      for (var g = 0; g < j; g++) numbers.push(generateNumber(i));
+      mainRoundRecords.push({ numbers: numbers.slice(), attempts: [], success: false });
       var html = "";
       for (var k = 0; k < j; k++) {
         html += '<div class="group-item"><span class="group-label">第 ' + (k + 1) + ' 组</span><span>' + numbers[k] + "</span></div>";
       }
       $("numberDisplay").innerHTML = html;
       showPageById(showPage);
-
       var remain = i * j;
-      $("countdown").textContent = remain + " 秒后进入输入页面";
+      $("countdown").textContent = "第 " + (mainRoundIndex + 1) + " / " + mainRoundsSetting + " 轮 · " + remain + " 秒后进入输入页面";
       if (timer) clearInterval(timer);
       timer = setInterval(function () {
         remain--;
         if (remain > 0) {
-          $("countdown").textContent = remain + " 秒后进入输入页面";
+          $("countdown").textContent = "第 " + (mainRoundIndex + 1) + " / " + mainRoundsSetting + " 轮 · " + remain + " 秒后进入输入页面";
         } else {
           clearInterval(timer); timer = null;
           prepareInputPage();
@@ -284,31 +382,69 @@
         pool.splice(r, 1);
       }
       targetGroups.sort(function (a, b) { return a - b; });
+      renderMainInputPage(true);
+    }
 
+    function renderMainInputPage(resetInputs) {
       var names = targetGroups.map(function (idx) { return "第 " + (idx + 1) + " 组"; }).join("、");
-      $("targetGroupsText").innerHTML = "需要输入：<strong>" + names + "</strong>";
-
+      $("targetGroupsText").innerHTML = "第 " + (mainRoundIndex + 1) + " / " + mainRoundsSetting + " 轮，需要输入：<strong>" + names + "</strong>";
       var inputsHtml = "";
       targetGroups.forEach(function (idx, index) {
         inputsHtml += '<input type="text" inputmode="numeric" autocomplete="off" placeholder="请输入第 ' +
           (idx + 1) + ' 组数字" id="input_' + index + '" />';
       });
       $("inputContainer").innerHTML = inputsHtml;
-
       $("chanceText").textContent = chances;
       $("inputTip").innerHTML = "";
+      $("mainReplayTip").textContent = "";
+      $("mainReplayBtn").style.display = chances === 1 ? "block" : "none";
+      $("mainReplayBtn").textContent = mainReplayUsed ? "重新展示 0/1" : "重新展示 1/1";
+      $("mainReplayBtn").disabled = false;
       $("submitBtn").disabled = false;
       locked = false;
       showPageById(inputPage);
       var f = $("input_0"); if (f) f.focus();
     }
 
+    function replayMainNumber() {
+      if (mainReplayUsed) {
+        $("mainReplayTip").textContent = "次数耗尽";
+        return;
+      }
+      mainReplayUsed = true;
+      $("mainReplayBtn").textContent = "重新展示 0/1";
+      $("mainReplayTip").textContent = "";
+      var html = "";
+      for (var k = 0; k < numbers.length; k++) {
+        html += '<div class="group-item"><span class="group-label">第 ' + (k + 1) + ' 组</span><span>' + numbers[k] + "</span></div>";
+      }
+      $("numberDisplay").innerHTML = html;
+      showPageById(showPage);
+      var remain = i * j;
+      $("countdown").textContent = "重新展示 · " + remain + " 秒后返回输入页面";
+      if (mainReplayTimer) clearTimeout(mainReplayTimer);
+      mainReplayTimer = setTimeout(function () {
+        mainReplayTimer = null;
+        renderMainInputPage(false);
+      }, remain * 1000);
+    }
+
+    function finishMainChallenge(isSuccess) {
+      if (timer) { clearInterval(timer); timer = null; }
+      var runI = i, runJ = j;
+      if (isSuccess) {
+        if (runI === maxI) { maxI++; store("maxMemoryI", maxI); }
+        if (runJ === maxJ) { maxJ++; store("maxMemoryJ", maxJ); }
+      }
+      pushHistory({ digits: runI, groups: runJ, rounds: mainRoundRecords.length, success: isSuccess, attempts: attemptHistory.length, time: nowStr() });
+      renderReviewPage(isSuccess);
+      showPageById(reviewPage);
+    }
+
     function submitAnswer() {
       if (locked) return;
-
       var allCorrect = true, emptyInput = false, errorGroups = [];
       var currentAttempt = { inputs: [] };
-
       targetGroups.forEach(function (groupIdx, index) {
         var el = $("input_" + index);
         var answer = el ? el.value.trim() : "";
@@ -316,51 +452,43 @@
         if (answer === "") emptyInput = true;
         else if (answer !== numbers[groupIdx]) { allCorrect = false; errorGroups.push(groupIdx + 1); }
       });
-
       if (emptyInput) {
         $("inputTip").innerHTML = "<span class='error'>请将所有要求的数字输入完整</span>";
         return;
       }
-
       attemptHistory.push(currentAttempt);
-
+      mainRoundRecords[mainRoundRecords.length - 1].attempts.push(currentAttempt);
       if (allCorrect) {
-        if (timer) { clearInterval(timer); timer = null; }
-
-        var runI = i, runJ = j;
-        var unlocked = false;
-        if (runI === maxI) { maxI = maxI + 1; store("maxMemoryI", maxI); unlocked = true; }
-        if (runJ === maxJ) { maxJ = maxJ + 1; store("maxMemoryJ", maxJ); unlocked = true; }
-        if (unlocked) { i = maxI; j = maxJ; }
-        else { if (i < maxI) i++; if (j < maxJ) j++; }
-
-        pushHistory({ digits: runI, groups: runJ, success: true, attempts: attemptHistory.length, time: nowStr() });
-
-        renderReviewPage(true);
-        showPageById(reviewPage);
+        mainRoundRecords[mainRoundRecords.length - 1].success = true;
+        mainRoundIndex++;
+        if (mainRoundIndex >= mainRoundsSetting) {
+          finishMainChallenge(true);
+        } else {
+          startMainRound();
+        }
         return;
       }
-
       chances--;
       $("chanceText").textContent = chances;
-
       if (chances > 0) {
         locked = true;
         $("submitBtn").disabled = true;
+        $("mainReplayBtn").style.display = "block";
+        $("mainReplayBtn").textContent = "重新展示 1/1";
+        $("mainReplayBtn").disabled = false;
         var errorText = errorGroups.map(function (n) { return "第 " + n + " 组"; }).join("、");
-        $("inputTip").innerHTML = "<span class='error'>" + errorText + " 输入错误！</span><br>正在重新抽查...";
-        setTimeout(prepareInputPage, 1500);
+        $("inputTip").innerHTML = "<span class='error'>" + errorText + " 输入错误！</span><br>你还可以再尝试一次。";
+        // 保留本轮抽查组别，清空输入，避免重新抽查造成混淆。
+        targetGroups.forEach(function (_, index) { var el = $("input_" + index); if (el) el.value = ""; });
+        locked = false;
+        $("submitBtn").disabled = false;
         return;
       }
-
       locked = true;
       $("submitBtn").disabled = true;
-      $("inputTip").innerHTML = "<span class='error'>机会已用完</span>";
-      setTimeout(function () {
-        pushHistory({ digits: i, groups: j, success: false, attempts: attemptHistory.length, time: nowStr() });
-        renderReviewPage(false);
-        showPageById(reviewPage);
-      }, 500);
+      $("mainReplayBtn").style.display = "none";
+      $("inputTip").innerHTML = "<span class='error'>本轮机会已用完，挑战结束</span>";
+      setTimeout(function () { finishMainChallenge(false); }, 500);
     }
 
     function renderReviewPage(isSuccess) {
@@ -368,30 +496,30 @@
       if (isSuccess) {
         title.textContent = "挑战成功！";
         title.className = "success-title";
-        $("reviewSubTitle").textContent = "太棒了！以下是本次的作答记录：";
+        $("reviewSubTitle").textContent = "太棒了！已完成全部 " + mainRoundsSetting + " 轮，以下是本次作答记录：";
       } else {
         title.textContent = "挑战失败";
         title.className = "fail-title";
         $("reviewSubTitle").textContent = "别灰心，以下是本次的作答记录：";
       }
-
-      var html = '<div class="review-box"><div class="review-title">正确答案</div>';
-      for (var g = 0; g < numbers.length; g++) {
-        html += '<div class="review-item"><span>第 ' + (g + 1) + ' 组</span><span>' + numbers[g] + "</span></div>";
-      }
-      html += "</div>";
-
-      attemptHistory.forEach(function (attempt, idx) {
-        html += '<div class="review-box"><div class="review-title">第 ' + (idx + 1) + " 次尝试</div>";
-        attempt.inputs.forEach(function (d) {
-          var cls = d.isCorrect ? "review-correct" : "review-wrong";
-          var mark = d.isCorrect ? "正确" : "错误(正确值 " + numbers[d.groupIdx] + ")";
-          html += '<div class="review-item"><span>抽查第 ' + (d.groupIdx + 1) + ' 组</span><span class="' + cls + '">你的输入: ' +
-            (d.value === "" ? "(未填写)" : d.value) + " " + mark + "</span></div>";
+      var html = "";
+      mainRoundRecords.forEach(function (round, roundIdx) {
+        html += '<div class="review-box"><div class="review-title">第 ' + (roundIdx + 1) + ' 轮 · 正确答案</div>';
+        round.numbers.forEach(function (num, groupIdx) {
+          html += '<div class="review-item"><span>第 ' + (groupIdx + 1) + ' 组</span><span>' + num + '</span></div>';
         });
-        html += "</div>";
+        html += '</div>';
+        round.attempts.forEach(function (attempt, attemptIdx) {
+          html += '<div class="review-box"><div class="review-title">第 ' + (roundIdx + 1) + ' 轮 · 第 ' + (attemptIdx + 1) + ' 次尝试</div>';
+          attempt.inputs.forEach(function (d) {
+            var cls = d.isCorrect ? "review-correct" : "review-wrong";
+            var mark = d.isCorrect ? "正确" : "错误(正确值 " + round.numbers[d.groupIdx] + ")";
+            html += '<div class="review-item"><span>抽查第 ' + (d.groupIdx + 1) + ' 组</span><span class="' + cls + '">你的输入: ' +
+              (d.value === "" ? "(未填写)" : d.value) + " " + mark + "</span></div>";
+          });
+          html += '</div>';
+        });
       });
-
       $("reviewContainer").innerHTML = html;
     }
 
@@ -401,8 +529,166 @@
       showPageById(menuPage);
     }
 
+    function loadFlashHistory() {
+      var raw = read("flashMemoryGameHistory");
+      try { var arr = raw ? JSON.parse(raw) : []; flashHistory = Array.isArray(arr) ? arr.slice(0, 10) : []; }
+      catch (e) { flashHistory = []; }
+    }
+    function pushFlashHistory(rec) {
+      flashHistory.unshift(rec);
+      if (flashHistory.length > 10) flashHistory = flashHistory.slice(0, 10);
+      store("flashMemoryGameHistory", JSON.stringify(flashHistory));
+      renderFlashHistory();
+    }
+    function renderFlashHistory() {
+      var box = $("flashHistoryList");
+      if (!box) return;
+      if (!flashHistory.length) { box.innerHTML = '<div class="empty">暂无闪记记录</div>'; return; }
+      var html = "";
+      flashHistory.forEach(function (r) {
+        html += '<div class="hist"><span class="tag ' + (r.success ? 'ok' : 'no') + '">' + (r.success ? '成功' : '未完成') + '</span><span>' + r.min + '–' + r.max + '位 | ' + r.completed + '/' + r.goal + '次</span><span class="t">' + r.time + '</span></div>';
+      });
+      box.innerHTML = html;
+    }
+    function saveFlashSettings() {
+      store("flashMin", flashMin); store("flashMax", flashMax); store("flashTarget", flashTarget);
+    }
+    function adjustFlashSetting(which, delta) {
+      var el = $(which === "min" ? "flashMin" : which === "max" ? "flashMax" : "flashTarget");
+      var max = which === "target" ? 999 : 100;
+      var val = Math.max(1, Math.min(max, toInt(el.value, which === "min" ? flashMin : which === "max" ? flashMax : flashTarget) + delta));
+      el.value = val;
+      commitFlashSettings(false);
+    }
+    function commitFlashSettings(swapIfNeeded) {
+      flashMin = Math.max(1, Math.min(100, toInt($("flashMin").value, flashMin)));
+      flashMax = Math.max(1, Math.min(100, toInt($("flashMax").value, flashMax)));
+      flashTarget = Math.max(1, Math.min(999, toInt($("flashTarget").value, flashTarget)));
+      if (swapIfNeeded && flashMin > flashMax) { var t = flashMin; flashMin = flashMax; flashMax = t; }
+      $("flashMin").value = flashMin; $("flashMax").value = flashMax; $("flashTarget").value = flashTarget;
+      saveFlashSettings();
+    }
+
+    function openFlashConfig() {
+      $("flashMin").value = flashMin;
+      $("flashMax").value = flashMax;
+      $("flashTarget").value = flashTarget;
+      renderFlashHistory();
+      showPageById($("flashConfigPage"));
+    }
+
+    function startFlash() {
+      commitFlashSettings(true);
+      flashStreak = 0;
+      flashRounds = [];
+      nextFlashRound();
+    }
+
+    function nextFlashRound() {
+      if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+      flashLocked = false;
+      flashReplayUsed = false;
+      $("flashReplayBtn").textContent = "重新展示 1/1";
+      $("flashReplayTip").textContent = "";
+      $("flashReplayBtn").disabled = false;
+      $("flashSubmitBtn").disabled = false;
+      var digits = Math.floor(Math.random() * (flashMax - flashMin + 1)) + flashMin;
+      flashCurrentDigits = digits;
+      flashAnswer = generateNumber(digits);
+      $("flashNumberDisplay").textContent = flashAnswer;
+      $("flashCountdown").textContent = "请记忆";
+      showPageById($("flashShowPage"));
+      var duration = 100 + 50 * digits;
+      flashTimer = setTimeout(function () {
+        flashTimer = null;
+        $("flashAnswer").value = "";
+        $("flashStreak").textContent = flashStreak;
+        $("flashGoal").textContent = flashTarget;
+        $("flashProgressText").textContent = "本轮数字共 " + digits + " 位";
+        $("flashTip").textContent = "";
+        showPageById($("flashInputPage"));
+        $("flashAnswer").focus();
+      }, duration);
+    }
+
+    function finishFlash(success, latestAnswer) {
+      if (flashReplayReturnTimer) { clearTimeout(flashReplayReturnTimer); flashReplayReturnTimer = null; }
+      if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+      pushFlashHistory({ success: success, min: flashMin, max: flashMax, completed: flashStreak, goal: flashTarget, time: nowStr() });
+      $("flashReviewTitle").textContent = success ? "闪记挑战成功！" : "闪记挑战结束";
+      $("flashReviewTitle").className = success ? "success-title" : "fail-title";
+      $("flashReviewSubtitle").textContent = success ? "太棒了！以下是本次连续记忆的数字：" : "本轮回答错误，以下是本次挑战记录：";
+      var html = '<div class="review-box"><div class="review-title">本次闪记记录</div>';
+      flashRounds.forEach(function (r, idx) {
+        html += '<div class="flash-review-line"><span>第 ' + (idx + 1) + ' 次</span><span class="review-correct">' + r.number + '（回答正确）</span></div>';
+      });
+      if (!success && latestAnswer) {
+        html += '<div class="flash-review-line"><span>第 ' + (flashRounds.length + 1) + ' 次</span><span class="review-correct">' + latestAnswer.number + '</span></div>';
+        html += '<div class="flash-review-line"><span class="answer-label">你的输入：</span><span class="wrong-answer">' + escapeHtml(latestAnswer.value) + ' 错误</span></div>';
+      }
+      html += '</div>';
+      $("flashReviewContainer").innerHTML = html;
+      showPageById($("flashReviewPage"));
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; });
+    }
+    function abortFlash() {
+      if (flashReplayReturnTimer) { clearTimeout(flashReplayReturnTimer); flashReplayReturnTimer = null; }
+      if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+      flashLocked = true;
+      backToMenu();
+    }
+    function replayFlashNumber() {
+      if (flashReplayUsed) {
+        $("flashReplayTip").textContent = "次数耗尽";
+        return;
+      }
+      if (flashLocked) return;
+      flashReplayUsed = true;
+      $("flashReplayBtn").textContent = "重新展示 0/1";
+      $("flashReplayTip").textContent = "";
+      if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+      if (flashReplayReturnTimer) { clearTimeout(flashReplayReturnTimer); flashReplayReturnTimer = null; }
+      $("flashNumberDisplay").textContent = flashAnswer;
+      $("flashCountdown").textContent = "重新记忆";
+      showPageById($("flashShowPage"));
+      flashReplayReturnTimer = setTimeout(function () {
+        flashReplayReturnTimer = null;
+        $("flashStreak").textContent = flashStreak;
+        $("flashGoal").textContent = flashTarget;
+        $("flashProgressText").textContent = "本轮数字共 " + flashCurrentDigits + " 位";
+        showPageById($("flashInputPage"));
+        $("flashAnswer").focus();
+      }, 100 + 50 * flashCurrentDigits);
+    }
+
+    function submitFlashAnswer() {
+      if (flashLocked) return;
+      var value = $("flashAnswer").value.trim();
+      if (!value) { $("flashTip").innerHTML = "<span class='error'>请输入数字</span>"; return; }
+      flashLocked = true;
+      $("flashSubmitBtn").disabled = true;
+      if (value === flashAnswer) {
+        flashRounds.push({ number: flashAnswer, digits: flashCurrentDigits });
+        flashStreak++;
+        $("flashStreak").textContent = flashStreak;
+        $("flashTip").innerHTML = "<span class='review-correct'>回答正确！</span>";
+        if (flashStreak >= flashTarget) {
+          flashTimer = setTimeout(function () { flashTimer = null; finishFlash(true, null); }, 500);
+        } else {
+          flashTimer = setTimeout(function () { flashTimer = null; nextFlashRound(); }, 500);
+        }
+      } else {
+        finishFlash(false, { number: flashAnswer, value: value });
+      }
+    }
+
     function exitApp() {
       if (timer) clearInterval(timer);
+      if (flashTimer) clearTimeout(flashTimer);
+      if (flashReplayReturnTimer) clearTimeout(flashReplayReturnTimer);
+      if (mainReplayTimer) clearTimeout(mainReplayTimer);
       if (window.navigator && window.navigator.appExit) { window.navigator.appExit(); return; }
       window.close();
       document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;color:#666;">训练已结束，你可以关闭此页面。</div>';
@@ -418,15 +704,46 @@
     $("currentLevelJ").addEventListener("input", function () { clampInput(this); });
     $("currentLevelJ").addEventListener("change", function () { commitLevel("j"); });
     $("currentLevelJ").addEventListener("blur", function () { commitLevel("j"); });
+    $("minusRounds").addEventListener("click", function () { mainRoundsSetting = Math.max(1, mainRoundsSetting - 1); store("mainRounds", mainRoundsSetting); updateMenuInfo(); });
+    $("plusRounds").addEventListener("click", function () { mainRoundsSetting = Math.min(999, mainRoundsSetting + 1); store("mainRounds", mainRoundsSetting); updateMenuInfo(); });
+    $("currentRounds").addEventListener("input", function () { clampInput(this); });
+    $("currentRounds").addEventListener("change", function () { mainRoundsSetting = Math.max(1, Math.min(999, toInt(this.value, 1))); store("mainRounds", mainRoundsSetting); updateMenuInfo(); });
+    $("currentRounds").addEventListener("blur", function () { mainRoundsSetting = Math.max(1, Math.min(999, toInt(this.value, 1))); store("mainRounds", mainRoundsSetting); updateMenuInfo(); });
+    $("mainReplayBtn").addEventListener("click", replayMainNumber);
+    $("mainAbortBtn").addEventListener("click", function () { if (timer) { clearInterval(timer); timer = null; } if (mainReplayTimer) { clearTimeout(mainReplayTimer); mainReplayTimer = null; } backToMenu(); });
     $("startBtn").addEventListener("click", startGame);
+    $("openFlashBtn").addEventListener("click", openFlashConfig);
+    $("startFlashBtn").addEventListener("click", startFlash);
+    $("flashConfigBackBtn").addEventListener("click", backToMenu);
+    $("flashSubmitBtn").addEventListener("click", submitFlashAnswer);
+    $("flashReplayBtn").addEventListener("click", replayFlashNumber);
+    $("flashAbortBtn").addEventListener("click", abortFlash);
+    $("flashRetryBtn").addEventListener("click", function () { openFlashConfig(); });
+    $("flashReviewMenuBtn").addEventListener("click", backToMenu);
+    ["flashMin", "flashMax", "flashTarget"].forEach(function (id) {
+      $(id).addEventListener("input", function () { this.value = this.value.replace(/[^0-9]/g, ""); });
+      $(id).addEventListener("change", function () { commitFlashSettings(true); });
+      $(id).addEventListener("blur", function () { commitFlashSettings(true); });
+    });
+    $("flashMinMinus").addEventListener("click", function () { adjustFlashSetting("min", -1); });
+    $("flashMinPlus").addEventListener("click", function () { adjustFlashSetting("min", 1); });
+    $("flashMaxMinus").addEventListener("click", function () { adjustFlashSetting("max", -1); });
+    $("flashMaxPlus").addEventListener("click", function () { adjustFlashSetting("max", 1); });
+    $("flashTargetMinus").addEventListener("click", function () { adjustFlashSetting("target", -1); });
+    $("flashTargetPlus").addEventListener("click", function () { adjustFlashSetting("target", 1); });
+    $("flashAnswer").addEventListener("keydown", function (e) { if (e.key === "Enter") submitFlashAnswer(); });
     $("skipBtn").addEventListener("click", skipToInput);
     $("submitBtn").addEventListener("click", submitAnswer);
     $("backBtn").addEventListener("click", backToMenu);
     $("exitBtn").addEventListener("click", exitApp);
 
     loadHistory();
+    loadFlashHistory();
+    $("flashMin").value = flashMin; $("flashMax").value = flashMax; $("flashTarget").value = flashTarget;
     updateMenuInfo();
+    store("currentMemoryI", i); store("currentMemoryJ", j); store("mainRounds", mainRoundsSetting);
     renderHistory();
+    renderFlashHistory();
   })();
   </script>
 <script>
